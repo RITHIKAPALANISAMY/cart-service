@@ -1,11 +1,15 @@
 package com.kce.shopverse.cart.controller;
 
+import com.kce.shopverse.cart.dto.CartSummary;
 import com.kce.shopverse.cart.entity.CartItem;
 import com.kce.shopverse.cart.service.CartService;
+
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@CrossOrigin(origins = "http://localhost:5173")
 @RestController
 @RequestMapping("/cart")
 public class CartController {
@@ -16,34 +20,57 @@ public class CartController {
         this.cartService = cartService;
     }
 
-    // Add item
+    /* ================= ADD TO CART ================= */
     @PostMapping
-    public CartItem addToCart(@RequestBody CartItem item) {
+    public CartItem addToCart(@RequestBody CartItem item,
+                              Authentication authentication) {
+
+        String email = authentication.getName();
+
+        if (item.getQuantity() == null || item.getQuantity() <= 0) {
+            item.setQuantity(1);
+        }
+
+        item.setUserEmail(email);
+
         return cartService.addToCart(item);
     }
 
-    // Get user cart
-    @GetMapping("/{email}")
-    public List<CartItem> getUserCart(@PathVariable String email) {
+    /* ================= GET USER CART ================= */
+    @GetMapping
+    public List<CartItem> getUserCart(Authentication authentication) {
+
+        String email = authentication.getName();
         return cartService.getUserCart(email);
     }
 
-    // Update quantity
+    /* ================= UPDATE QTY ================= */
     @PutMapping("/{id}/{quantity}")
     public CartItem updateQuantity(@PathVariable String id,
                                    @PathVariable Integer quantity) {
+
         return cartService.updateQuantity(id, quantity);
     }
 
-    // Remove single item
+    /* ================= REMOVE ================= */
     @DeleteMapping("/{id}")
     public String removeItem(@PathVariable String id) {
         return cartService.removeItem(id);
     }
 
-    // Clear full cart
-    @DeleteMapping("/clear/{email}")
-    public String clearCart(@PathVariable String email) {
+    /* ================= CLEAR ================= */
+    @DeleteMapping("/clear")
+    public String clearCart(Authentication authentication) {
+
+        String email = authentication.getName();
         return cartService.clearCart(email);
+    }
+
+    /* ================= SUMMARY ================= */
+    @GetMapping("/summary")
+    public CartSummary getSummary(Authentication authentication) {
+
+        String email = authentication.getName();
+        return cartService.getCartSummary(email);
     }
 }

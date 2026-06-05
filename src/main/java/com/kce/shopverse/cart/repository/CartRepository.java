@@ -11,5 +11,4 @@ public interface CartRepository extends MongoRepository<CartItem, String> {
 
     void deleteByUserEmail(String userEmail);
 
-    void deleteByUserEmailAndProductId(String userEmail, Long productId);
-}
+    void deleteByUserEmailAndProductId(String userEmail, String productId);}
